@@ -3,15 +3,30 @@
 #include <string.h>
 #include <math.h>
 #include <assert.h>
-#include <unistd.h>
 #include <float.h>
 #include <limits.h>
 #include <time.h>
+#ifdef _WIN32
+#include <windows.h>
+#include <io.h>
+#define read _read
+#define write _write
+#else
+#include <unistd.h>
 #include <sys/time.h>
+#endif
 
 #include "utils.h"
 
-
+#ifdef _WIN32
+double what_time_is_it_now()
+{
+    LARGE_INTEGER freq, count;
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&count);
+    return (double)count.QuadPart / (double)freq.QuadPart;
+}
+#else
 /*
 // old timing. is it better? who knows!!
 double get_wall_time()
@@ -32,6 +47,7 @@ double what_time_is_it_now()
     }
     return (double)time.tv_sec + (double)time.tv_usec * .000001;
 }
+#endif
 
 int *read_intlist(char *gpu_list, int *ngpus, int d)
 {
